@@ -1,21 +1,27 @@
-use std::io::{self, BufRead};
+use std::fs::File;
+use std::io::Read;
 
-fn main() {
-    let stdin = io::stdin();
-    let mut lineas = 0;
-
-    for linea in stdin.lock().lines() {
-        match linea {
-            Ok(texto) => {
-                lineas += 1;
-                println!("{}: {}", lineas, texto);
-            }
-            Err(e) => {
-                eprintln!("Error leyendo stdin: {}", e);
-                std::process::exit(1);
-            }
-        }
+fn main(){
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() < 2 {
+        eprintln!("Uso: {} <archivo>", args[0]);
+        std::process::exit(1);
     }
 
-    eprintln!("Total líneas leídas: {}", lineas);
+    let mut archivo = match File::open(&args[1]){
+        Ok(f) => f,
+        Err(e) => {
+            eprintln!("Error al abrir '{}': {}", args[1], e);
+            std::process::exit(1);
+        }
+    };
+
+    let mut contenido = String::new();
+    match archivo.read_to_string(&mut contenido) {
+        Ok(_) => println!("{}", contenido),
+        Err(e) => {
+            eprintln!("Error al leer '{}': {}", args[1], e);
+            std::process::exit(1);
+        }
+    }
 }
